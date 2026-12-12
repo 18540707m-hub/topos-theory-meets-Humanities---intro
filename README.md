@@ -1,35 +1,50 @@
-# Dante’s Comedy, Read in Layers
+# From Dante’s Characters to a Topos
 
-A small, mobile-friendly interactive introduction to category theory and the humanities, built around character relations in Dante Alighieri’s *Divine Comedy*.
+A staged, interactive introduction to category theory, higher categorical structure, and the humanities, using selected episodes from Dante Alighieri’s *Divine Comedy*.
 
-## Run it
+## Published app
 
-Open index.html in a browser. The app has no build step, server, framework, or external dependencies. To publish it with GitHub Pages, enable Pages for the main branch and the repository root.
+https://18540707m-hub.github.io/topos-theory-meets-Humanities---intro/
 
-## What it demonstrates
+The single-page app is in index.html. It has no build step or external JavaScript dependencies. GitHub Pages deploys from the main branch through the workflow in .github/workflows/pages.yml.
 
-Choose one of three episodes:
+## Guided construction
 
-1. **The rescue chain** — Lucia, Beatrice, Virgil, and Dante (*Inferno* I–II).
-2. **The guide changes** — Virgil, Dante, and Beatrice (*Inferno* I; *Purgatorio* XXX–XXXI).
-3. **An encounter shaped by a guide** — Virgil, Dante, and Francesca (*Inferno* V).
+The app walks through ten stages:
 
-Each episode moves through three levels:
+0. Choose textual contexts and define the question.
+1. Select characters from three Paradiso episodes and three Inferno episodes.
+2. Add directed relations to Dante and other characters; switch among the six interactive maps.
+3. Compare parallel routes with two 2-cells and a 3-cell in each episode.
+4. Create a strict, static “unique guide” field that fails to match across Hell and Heaven.
+5. Refine the overlap to retain Dante as the pilgrim while indexing guide identity by canto and realm.
+6. Glue two compatible episode maps within Heaven and two within Hell.
+7. Glue the realm structures through their shared narrator while retaining context-specific relations.
+8. State the site, local higher relational data, restriction maps, and descent rule.
+9. Summarize the construction and the formal work still needed.
 
-- **Social map:** characters are objects; labeled, directed arrows record actions and relations.
-- **2-cells:** two paths with the same source and target are compared. The longer route is textual mediation; a dotted arrow is an analytical summary of that route.
-- **3-cells:** two interpretations of the same path comparison are themselves compared. The boundary is made explicit as α : f ⇒ g, β : f ⇒ g, and Ξ : α ⇒ β.
+Episode windows used:
 
-There are multiple 2-cell and 3-cell demonstrations across the episodes. Short quotations come from Henry Wadsworth Longfellow’s 19th-century English translation, with canto and line references in the app.
+- **Paradiso III:** Piccarda and Constance; vows, freedom, and peace.
+- **Paradiso XVII:** Cacciaguida; prophecy, exile, and poetic responsibility.
+- **Paradiso XXXIII:** Bernard, Mary, and Dante’s final vision.
+- **Inferno V:** Virgil, Dante, Francesca, and Paolo; guided testimony, memory, and the listener.
+- **Inferno XV:** Dante, Virgil, and Brunetto; teaching, memory, and exile.
+- **Inferno XXVI:** Dante, Virgil, Ulysses, and the crew; identification, persuasion, and the voyage.
 
-## Mathematical scope
+## Categorical model and caveats
 
-The examples are constructed as a teaching model of higher categorical structure. The dotted summaries and interpretive 2-cells are analytical choices, not claims that Dante’s text names or asserts mathematical cells. In particular, this app is **not** itself a Grothendieck topos or an ∞-topos. A next step toward a topos-theoretic account would define contexts (for example, cantos or realms), local relational data over those contexts, and explicit restriction/gluing rules for how interpretations agree across them.
+Characters (and, where useful, events such as remembered teaching) are objects. Text-grounded actions are directed arrows. In each episode, the app proposes a mediated path f and a compressed summary g, then displays two interpretive 2-cells α, β : f ⇒ g and a proposed 3-cell Ξ : α ⇒ β. These are explicit teaching-model choices based on the narrative; Dante’s poem does not itself assert mathematical cells.
 
-## Sources
+The Heaven/Hell failure uses a deliberately rigid overlap: one timeless, unique guide for Dante. Inferno V assigns Virgil, while Paradiso XVII assigns Beatrice, so the restrictions disagree. That is a failure of this chosen model, not a theorem that Heaven and Hell cannot glue. Refining the overlap to Dante’s shared role as pilgrim and indexing guide relations by canto allows compatible local structures to glue while preserving their differences.
 
-- Dante Alighieri, *Inferno*, trans. Henry Wadsworth Longfellow, [Project Gutenberg](https://www.gutenberg.org/files/1001/1001-h/1001-h.htm)
-- Dante Alighieri, *Purgatorio*, trans. Henry Wadsworth Longfellow, [Project Gutenberg](https://www.gutenberg.org/files/1996/1996-h/1996-h.htm)
-- Dante Alighieri, *Paradiso*, trans. Henry Wadsworth Longfellow, [Project Gutenberg](https://www.gutenberg.org/files/1997/1997-h/1997-h.htm)
-- [Princeton Dante Project: Inferno I summary](https://dante.princeton.edu/cgi-bin/dante/DispSummaryByTitOrId.pl?INP_TITLE=S+Inf+I)
-- [Princeton Dante Project: Inferno II summary](https://dante.princeton.edu/cgi-bin/dante/DispSummaryByTitOrId.pl?INP_TITLE=S+Inf+II)
+The app presents a finite topos-building prototype rather than a completed Grothendieck topos or ∞-topos. A full construction still needs a precisely defined category of contexts, a Grothendieck topology and covers, functorial restriction maps for the character-and-cell data, and a verified sheaf/descent condition. An ∞-topos version would additionally require ∞-categorical values and coherent higher descent.
+
+## Primary text
+
+Quotations are from Henry Wadsworth Longfellow’s 19th-century English translation:
+
+- [Inferno · Project Gutenberg](https://www.gutenberg.org/files/1001/1001-h/1001-h.htm)
+- [Paradiso · Project Gutenberg](https://www.gutenberg.org/files/1003/1003-h/1003-h.htm)
+
+Canto and line references are included with quotations in the app.
