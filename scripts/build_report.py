@@ -54,6 +54,7 @@ def main():
     if not repo.exists(): subprocess.run(['git','clone','https://github.com/18540707m-hub/stylometry-.git',str(repo)],check=True,stdout=subprocess.DEVNULL)
     subprocess.run(['git','-C',str(repo),'checkout','--detach',STYLOMETRY_COMMIT],check=True,stdout=subprocess.DEVNULL)
     sys.path.insert(0,str(repo)); from category_engine.finite import FiniteMap
+    from category_engine.core import FreeCategory, Generator
     runout=WORK/'output'; runout.mkdir(exist_ok=True)
     cmd=[sys.executable,str(repo/'full_book_analysis.py'),'--input',str(input_path),'--output-dir',str(runout),'--model','en_core_web_sm','--expected-chapters','100','--thematic-groups',str(group_path)]
     subprocess.run(cmd,check=True)
@@ -69,12 +70,26 @@ def main():
     g_to_b=FiniteMap(frozenset(gids),frozenset(book),frozenset((g,'BOOK') for g in gids))
     sentence_to_book=g_to_b.compose(c_to_g.compose(p_to_c.compose(s_to_p)))
     if len(sentence_to_book.pairs)!=len(sentences) or {v for _,v in sentence_to_book.pairs}!={'BOOK'}: raise RuntimeError('Sentence-to-book composite failed')
+    # Build the typed free category on every observed containment arrow and compose a path for every sentence.
+    fc=FreeCategory()
+    for obj in sids|pids|cids|gids|book: fc.add_object(obj)
+    sp_paths={}; pc_paths={}; cg_paths={}; gb_paths={}
+    for row in sentences: sp_paths[f"s{row['sentence_id']}"]=fc.add_generator(Generator(f"sp{row['sentence_id']}",f"s{row['sentence_id']}",f"p{row['paragraph_id']}"))
+    for row in paragraphs: pc_paths[f"p{row['paragraph_id']}"]=fc.add_generator(Generator(f"pc{row['paragraph_id']}",f"p{row['paragraph_id']}",f"c{row['chapter_id']}"))
+    for row in cantos: cg_paths[f"c{row['chapter_id']}"]=fc.add_generator(Generator(f"cg{row['chapter_id']}",f"c{row['chapter_id']}",f"g{part[row['chapter_id']]}"))
+    for gid in gids: gb_paths[gid]=fc.add_generator(Generator(f"gb{gid}",gid,'BOOK'))
+    book_identity=fc.identity('BOOK'); fc.validate(book_identity)
+    for row in sentences:
+        sid=f"s{row['sentence_id']}"; pid=f"p{row['paragraph_id']}"; cid=f"c{row['chapter_id']}"; gid=f"g{part[row['chapter_id']]}"
+        path=fc.compose(gb_paths[gid],fc.compose(cg_paths[cid],fc.compose(pc_paths[pid],sp_paths[sid])))
+        fc.validate(path)
+        if (path.source,path.target)!=(sid,'BOOK'): raise RuntimeError('Free-category sentence path has wrong endpoints')
     category=report['categorical_layer']
     word_mismatches=sum(not x.get('additive_count_cell_holds',True) for x in category['aggregation_two_cells'])
     # Category-theoretic evidence is reported as finite compositional checks, not as a full topos proof.
     report['category_theory_validation']={
       'engine_commit':STYLOMETRY_COMMIT,
-      'finite_maps':{'sentence_to_paragraph':len(s_to_p.pairs),'paragraph_to_canto':len(p_to_c.pairs),'canto_to_canticle':len(c_to_g.pairs),'canticle_to_book':len(g_to_b.pairs),'composite_sentence_to_book':len(sentence_to_book.pairs),'all_sentence_paths_reach_book':True,'interpretation':'Total finite maps and their composition were instantiated with category_engine/finite.py.'},
+      'finite_maps':{'sentence_to_paragraph':len(s_to_p.pairs),'paragraph_to_canto':len(p_to_c.pairs),'canto_to_canticle':len(c_to_g.pairs),'canticle_to_book':len(g_to_b.pairs),'composite_sentence_to_book':len(sentence_to_book.pairs),'all_sentence_paths_reach_book':True,'free_category_generators':len(fc.generators),'composite_paths_validated':len(sentences),'book_identity_validated':book_identity.source=='BOOK' and book_identity.target=='BOOK','interpretation':'Total finite maps and their composition were instantiated with category_engine/finite.py; all containment generators and sentence-to-book paths were instantiated and validated with category_engine/core.py.'},
       'free_category':'The source repository also defines typed generators, identity paths, path validation, and composition in category_engine/core.py; the containment hierarchy is a free category on its typed graph.',
       'higher_cells':{'pipeline_candidate_2_cells':len(category['aggregation_two_cells']),'pipeline_candidate_3_cells':len(category['candidate_3_cells']),'scope':'Candidates and globular boundaries only; source CellStore explicitly does not implement a full higher category.'},
       'word_count_boundary_check':{'sentence_to_paragraph_additive_mismatches':word_mismatches,'interpretation':'These are tokenizer/sentence-segmentation disagreements in the reused pipeline. The relevant 2-cells remain candidates; this count is displayed as a limitation.'},
